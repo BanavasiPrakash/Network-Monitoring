@@ -13,28 +13,32 @@ async function renderStatusTable() {
         return 0;
     });
 
-    ipData.forEach(item => {
-        let statusClass = "status-orange";
-        if (item.status === "Online") statusClass = "status-green";
-        else if (item.status === "Down") statusClass = "status-red";
-        else if (item.status === "Error") statusClass = "status-orange";
-        else if (item.status === "Unknown") statusClass = "status-yellow";
-
-        const lastCheckedDisplay = item.lastChecked
-            ? item.lastChecked.replace('T', ' ').substring(0, 19)
-            : "Never";
-
+    const columns = 5;  // number of columns per row
+    for (let i = 0; i < ipData.length; i += columns) {
         const row = document.createElement("tr");
-        row.innerHTML = `
-            <td>${item.location}</td>
-            <td class="${statusClass}">${item.status}</td>
-            <td>${lastCheckedDisplay}</td>
-        `;
+        // For each column in this row
+        for (let j = 0; j < columns; j++) {
+            const cell = document.createElement("td");
+            const item = ipData[i + j];
+            if (item) {
+                let statusClass = "status-orange";
+                if (item.status === "Online") statusClass = "status-green";
+                else if (item.status === "Down") statusClass = "status-red";
+                else if (item.status === "Error") statusClass = "status-orange";
+                else if (item.status === "Unknown") statusClass = "status-yellow";
+
+                cell.className = statusClass;
+                cell.textContent = item.location || "Unknown Location";  // Show location name here
+            } else {
+                cell.textContent = ""; // empty cell if no data
+            }
+            row.appendChild(cell);
+        }
         statusTableBody.appendChild(row);
-    });
+    }
 
     lastUpdatedEl.textContent = "Last Updated: " + new Date().toLocaleTimeString();
 }
 
 renderStatusTable();
-setInterval(renderStatusTable, 30000); // update every 30 sec
+setInterval(renderStatusTable, 10000); // update every 10 seconds
